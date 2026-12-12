@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Maniac.Core</RootNamespace>
+    <AssemblyName>Maniac.Core</AssemblyName>
+    <TargetFramework></TargetFramework>
+    <TargetFrameworks>net10.0;net8.0</TargetFrameworks>
+    <IsAotCompatible>false</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Maniac.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(ManiacBuildExpiry)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>ManiacBuildExpiry</_Parameter1>
+      <_Parameter2>$(ManiacBuildExpiry)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <Target Name="LogManiacBuildExpiry" BeforeTargets="BeforeCompile" Condition="'$(ManiacBuildExpiry)' != ''">
+    <Message Importance="high" Text="Maniac build expiry: $(ManiacBuildExpiry)" />
+  </Target>
+</Project>

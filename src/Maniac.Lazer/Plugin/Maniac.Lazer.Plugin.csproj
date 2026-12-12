@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Maniac.Plugin</RootNamespace>
+    <AssemblyName>Maniac.Plugin</AssemblyName>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <NoWarn>$(NoWarn);MSB3277</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Maniac.Compatibility.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="osu.Framework">
+      <HintPath>$([System.IO.Path]::Combine('$(LazerDir)', 'osu.Framework.dll'))</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="osu.Game">
+      <HintPath>$([System.IO.Path]::Combine('$(LazerDir)', 'osu.Game.dll'))</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="osuTK">
+      <HintPath>$([System.IO.Path]::Combine('$(LazerDir)', 'osuTK.dll'))</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Bootstrap\Maniac.Lazer.Bootstrap.csproj">
+      <Private>false</Private>
+    </ProjectReference>
+    <ProjectReference Include="..\..\Maniac.Core\Maniac.Core.csproj" />
+  </ItemGroup>
+  <Target Name="CheckLazerDir" BeforeTargets="ResolveAssemblyReferences">
+    <Warning Condition="!Exists('$(LazerDir)/osu.Game.dll')" Text="LazerDir '$(LazerDir)' does not contain osu.Game.dll. Install osu!lazer or pass -p:LazerDir=..." />
+  </Target>
+  <Target Name="CopyBesideStub" AfterTargets="Build">
+    <PropertyGroup>
+      <_StubDir>$([System.IO.Path]::Combine($(MSBuildThisFileDirectory), '..', 'Bootstrap', 'bin', '$(Configuration)', '$(TargetFramework)'))</_StubDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_PluginOut Include="$(TargetPath)" />
+      <_PluginOut Include="$(TargetDir)$(TargetName).pdb" Condition="Exists('$(TargetDir)$(TargetName).pdb')" />
+      <_PluginOut Include="$(TargetDir)Maniac.Core.dll" Condition="Exists('$(TargetDir)Maniac.Core.dll')" />
+      <_PluginOut Include="$(TargetDir)Maniac.Core.pdb" Condition="Exists('$(TargetDir)Maniac.Core.pdb')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginOut)" DestinationFolder="$(_StubDir)" SkipUnchangedFiles="true" Condition="Exists('$(_StubDir)')" />
+  </Target>
+</Project>
